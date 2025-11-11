@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id       Int            @id @default(autoincrement())
+  name     String?
+  email    String         @unique
+  password String
+  tasks    Task[]         
+  tokens   RefreshToken[] 
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  status      String   @default("pending") 
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model RefreshToken {
+  id          Int      @id @default(autoincrement())
+  token       String   @unique
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  ipAddress   String?
+  device   String?
+}
+
+
+
+// // This is your Prisma schema file.
+
+// datasource db {
+//   provider = "mysql"
+//   url      = env("DATABASE_URL")
+// }
+
+// generator client {
+//   provider = "prisma-client-js"
+//   output   = "../generated/prisma"
+// }
+
+// model User {
+//   id       Int    @id @default(autoincrement())
+//   email    String @unique
+//   password String
+
+//   // --- (ส่วนที่เพิ่ม) ---
+//   // 1. User หนึ่งคน มีได้หลาย Posts
+//   posts Post[]
+
+//   // 2. User หนึ่งคน "ติดตาม" (following) ได้หลายคน
+//   following Follow[] @relation("UserFollows")
+//   // 3. User หนึ่งคน "ถูกติดตาม" (followers) ได้หลายคน
+//   followers Follow[] @relation("FollowedByUser")
+// }
+
+// // --- ⭐️ (Model ใหม่: Post) ⭐️ ---
+// model Post {
+//   id        Int      @id @default(autoincrement())
+//   createdAt DateTime @default(now())
+//   content   String
+
+//   // 1. เชื่อมกลับไปหา User
+//   author   User @relation(fields: [authorId], references: [id])
+//   authorId Int
+
+//   // 2. (ตัวเลือก) สำหรับ "Feed ยอดนิยม"
+//   //    (ถ้าจะทำแบบนี้ ต้องใช้ $transaction ตอน like/unlike เพื่ออัปเดต count)
+//   // likesCount Int @default(0) 
+// }
+
+// // --- ⭐️ (Model ใหม่: Follow Relation) ⭐️ ---
+// // นี่คือตาราง Many-to-Many
+// model Follow {
+//   // 1. ID ของ "ผู้ติดตาม" (Follower)
+//   followerId Int
+//   follower   User @relation("UserFollows", fields: [followerId], references: [id])
+
+//   // 2. ID ของ "ผู้ถูกติดตาม" (Following)
+//   followingId Int
+//   following   User @relation("FollowedByUser", fields: [followingId], references: [id])
+
+//   // 3. (สำคัญ!) กันการ Follow ซ้ำ
+//   @@id([followerId, followingId])
+// }
